@@ -1,0 +1,97 @@
+managed implementation in class zbp_travel_root_darc unique;
+strict ( 2 );
+with draft;
+
+define behavior for ztravel_root_darc alias Travel
+persistent table ztravel_darc
+draft table ztravel_darc_d
+
+lock master
+total etag LastChangedAt
+etag master LocalLastChangedAt
+authorization master ( global, instance )
+
+{
+  create;
+  update;
+  delete;
+
+
+
+  field ( numbering : managed, readonly ) TravelUuid;
+
+  field ( readonly ) TravelId,
+  OverallStatus,
+  TotalPrice,
+  LastChangedAt,
+  LocalCreatedAt,
+  LocalCreatedBy,
+  LocalLastChangedBy;
+
+  field ( features : instance ) BookingFee;
+
+  field ( mandatory ) CustomerId, AgencyId, BeginDate, EndDate, CurrencyCode;
+
+  action ( features : instance, authorization : update ) AcceptTravel result [1] $self;
+  action ( features : instance, authorization : update ) RejectTravel result [1] $self;
+  action ( features : instance, authorization : update ) DeductDiscount
+  parameter zae_travel_discount result [1] $self;
+
+  internal action reCalTotalPrice;
+
+  validation ValidateCustomer on save { create; field CustomerId; }
+  validation ValidateAgency on save { create; field AgencyId; }
+  validation ValidateDateRange on save { create; field BeginDate, EndDate; }
+
+  determination SetTravelNumber on save { create; }
+  determination SetStatusOpen on modify { create; }
+  determination CalculateTotalPrice on modify { create; field BookingFee, CurrencyCode; }
+
+  determine action ValidateCustomerID { validation ValidateCustomer; }
+  determine action ValidateAgencyID { validation ValidateAgency; }
+  determine action ValidateDates { validation ValidateDateRange; }
+
+  side effects
+  {
+    field BookingFee affects field TotalPrice;
+    determine action ValidateCustomerID executed on field CustomerId affects messages;
+    determine action ValidateAgencyID executed on field AgencyId affects messages;
+    determine action ValidateDates executed on field BeginDate, field EndDate affects messages;
+  }
+
+
+  draft action Resume;
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+
+
+  draft determine action Prepare
+  {
+    validation ValidateCustomer;
+    validation ValidateAgency;
+    validation ValidateDateRange;
+  }
+
+  mapping for ztravel_darc
+    {
+      traveluuid         = travel_uuid;
+      travelid           = travel_id;
+      agencyid           = agency_id;
+      customerid         = customer_id;
+      begindate          = begin_date;
+      enddate            = end_date;
+      bookingfee         = booking_fee;
+      totalprice         = total_price;
+      currencycode       = currency_code;
+      description        = description;
+      overallstatus      = overall_status;
+      localcreatedby     = local_created_by;
+      localcreatedat     = local_created_at;
+      locallastchangedby = local_last_changed_by;
+      locallastchangedat = local_last_changed_at;
+      lastchangedat      = last_changed_at;
+    }
+
+
+}

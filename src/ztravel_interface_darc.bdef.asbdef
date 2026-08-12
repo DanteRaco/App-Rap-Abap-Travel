@@ -1,0 +1,22 @@
+interface;
+use draft;
+
+define behavior for ZTRAVEL_INTERFACE_DARC alias Travel
+{
+  use create;
+  use update;
+  use delete;
+
+  use action AcceptTravel;
+  use action RejectTravel;
+  use action DeductDiscount;
+  use action ValidateCustomerID;
+  use action ValidateAgencyID;
+  use action ValidateDates;
+
+  use action Resume;
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Prepare;
+}

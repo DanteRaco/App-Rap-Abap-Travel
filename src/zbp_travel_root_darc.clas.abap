@@ -1,0 +1,5 @@
+CLASS zbp_travel_root_darc DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF ztravel_root_darc.
+ENDCLASS.
+
+CLASS zbp_travel_root_darc IMPLEMENTATION.
+ENDCLASS.
